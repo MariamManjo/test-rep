@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI ინსტრუმენტების ტესტი · BTU</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --accent: #1a1a1a;
+    --accent2: #4f46e5;
+    --wrong: #dc2626;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --muted2: #9ca3af;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans Georgian', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #c8c5bb 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 48px 20px 100px;
+  }
+
+  /* HEADER */
+  .header { margin-bottom: 40px; animation: fadeUp .5s ease both; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .logo { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .logo span { color: var(--accent2); }
+  .year-tag { font-size: 12px; color: var(--muted2); font-family: 'DM Mono', monospace; }
+  .divider { height: 1px; background: var(--border); margin-bottom: 28px; }
+  h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin-bottom: 12px; }
+  h1 em { font-style: normal; color: var(--accent2); }
+  .subtitle { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 480px; }
+  .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .pill { font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); color: var(--muted); background: white; font-family: 'DM Mono', monospace; }
+
+  /* GATE */
+  .gate-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 28px;
+    animation: fadeUp .5s .08s ease both;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .gate-card h2 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .gate-card p  { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .fields { display: flex; flex-direction: column; gap: 10px; }
+  .field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .input-field {
+    flex: 1; min-width: 180px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input-field:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(79,70,229,.1); background: white; }
+  .input-field.err { border-color: var(--wrong); }
+  .btn-start {
+    background: var(--accent); color: white; border: none;
+    border-radius: 10px; padding: 13px 26px;
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: background .2s, transform .15s; white-space: nowrap;
+  }
+  .btn-start:hover { background: #333; transform: translateY(-1px); }
+  .err-msg { font-size: 12.5px; color: var(--wrong); margin-top: 8px; display: none; }
+
+  /* PROGRESS */
+  .prog-wrap { margin-bottom: 28px; }
+  .prog-info { display: flex; justify-content: space-between; font-size: 12px; font-family: 'DM Mono', monospace; color: var(--muted); margin-bottom: 8px; }
+  .prog-track { height: 3px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent2); border-radius: 100px; transition: width .4s ease; width: 0%; }
+
+  /* QUIZ */
+  #quiz-section { display: none; }
+  .q-card {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 28px; margin-bottom: 12px;
+    transition: border-color .25s, box-shadow .25s;
+    animation: fadeUp .4s ease both;
+  }
+  .q-card.filled { border-color: #c7d2fe; box-shadow: 0 0 0 3px rgba(199,210,254,.25); }
+  .q-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .q-num { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted2); font-family: 'DM Mono', monospace; }
+  .diff-tag { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 100px; }
+  .easy { background: #dcfce7; color: #15803d; }
+  .mid  { background: #fef3c7; color: #b45309; }
+  .hard { background: #fee2e2; color: #b91c1c; }
+  .q-text { font-size: 15.5px; font-weight: 500; line-height: 1.65; margin-bottom: 16px; color: #111; }
+  .answer-box {
+    width: 100%; background: var(--bg);
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 13px 16px; font-size: 14px;
+    font-family: 'Noto Sans Georgian', inherit;
+    color: var(--text); resize: vertical; min-height: 84px;
+    outline: none; transition: border-color .2s, box-shadow .2s, background .2s; line-height: 1.6;
+  }
+  .answer-box:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(79,70,229,.1); background: white; }
+  .char-hint { font-size: 11px; color: var(--muted2); margin-top: 6px; font-family: 'DM Mono', monospace; }
+
+  /* SUBMIT */
+  .submit-section {
+    margin-top: 28px; background: white;
+    border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 26px 30px; display: flex;
+    align-items: center; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap;
+  }
+  .submit-left h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .submit-left p  { font-size: 13px; color: var(--muted); }
+  .btn-send {
+    background: var(--accent2); color: white; border: none;
+    border-radius: 12px; padding: 15px 36px;
+    font-size: 15px; font-weight: 700; font-family: inherit;
+    cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 14px rgba(79,70,229,.3); white-space: nowrap;
+  }
+  .btn-send:hover { background: #4338ca; transform: translateY(-1px); }
+
+  /* RESULT */
+  #result-section { display: none; animation: fadeUp .5s ease both; }
+
+  .result-top {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 40px 36px;
+    text-align: center; margin-bottom: 16px;
+  }
+  .big-score { font-size: 72px; font-weight: 700; letter-spacing: -.04em; color: var(--accent2); line-height: 1; margin-bottom: 8px; font-family: 'DM Mono', monospace; }
+  .score-label { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+  .result-verdict { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .result-desc { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 400px; margin: 0 auto 28px; }
+  .btn-copy-main {
+    margin-top: 20px;
+    background: var(--accent2); color: white; border: none;
+    border-radius: 12px; padding: 14px 32px;
+    font-size: 15px; font-weight: 700; font-family: inherit;
+    cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 14px rgba(79,70,229,.3);
+  }
+  .btn-copy-main:hover { background: #4338ca; transform: translateY(-1px); }
+  .btn-copy-main.copied { background: #16a34a; box-shadow: 0 4px 14px rgba(22,163,74,.3); }
+  .copy-note { font-size: 12px; color: var(--muted2); margin-top: 10px; font-family: 'DM Mono', monospace; }
+
+  /* EMAIL SEND BOX */
+  .email-send-box {
+    background: #eef2ff;
+    border: 1.5px solid #c7d2fe;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+  .email-send-box h3 {
+    font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--accent2);
+  }
+  .email-send-box p {
+    font-size: 13px; color: #4338ca; margin-bottom: 20px; line-height: 1.6;
+  }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-email {
+    background: var(--accent2); color: white; border: none;
+    border-radius: 10px; padding: 13px 24px;
+    font-size: 14px; font-weight: 700; font-family: inherit;
+    cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 12px rgba(79,70,229,.3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-email:hover { background: #4338ca; transform: translateY(-1px); }
+  .btn-copy {
+    background: white; color: var(--accent2);
+    border: 1.5px solid #c7d2fe;
+    border-radius: 10px; padding: 13px 24px;
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-copy:hover { background: #f0f0ff; }
+  .btn-copy.copied { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .copy-note { font-size: 12px; color: var(--muted2); margin-top: 10px; font-family: 'DM Mono', monospace; }
+
+  /* ANSWERS BLOCK */
+  .answers-block { background: white; border: 1.5px solid var(--border); border-radius: 16px; padding: 28px; }
+  .answers-block h3 { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; font-family: 'DM Mono', monospace; }
+  .rev-item { border-left: 3px solid #e0e7ff; padding: 14px 0 14px 18px; }
+  .rev-item + .rev-item { border-top: 1px solid var(--bg); }
+  .rev-num  { font-size: 11px; color: var(--muted2); margin-bottom: 5px; font-family: 'DM Mono', monospace; }
+  .rev-q    { font-size: 13.5px; font-weight: 500; margin-bottom: 8px; color: #333; }
+  .rev-a    { font-size: 13.5px; color: var(--text); background: var(--bg); border-radius: 8px; padding: 10px 13px; line-height: 1.6; white-space: pre-wrap; }
+  .rev-a em { color: var(--muted2); font-style: italic; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 520px) {
+    .field-row { flex-direction: column; }
+    .submit-section { flex-direction: column; text-align: center; }
+    .btn-send { width: 100%; }
+    .btn-row { flex-direction: column; }
+    .btn-email, .btn-copy { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="top-bar">
+      <div class="logo">BTU · <span>AI Tools</span></div>
+      <div class="year-tag">2026</div>
+    </div>
+    <div class="divider"></div>
+    <h1>AI ინსტრუმენტების<br><em>ცოდნის ტესტი</em></h1>
+
+    <div class="meta-pills">
+      <div class="pill">15 კითხვა</div>
+      <div class="pill">ტექსტური პასუხი</div>
+      <div class="pill">მარტივი → რთული</div>
+      <div class="pill">2026</div>
+    </div>
+  </div>
+
+  <!-- EMAIL GATE -->
+  <div class="gate-card" id="gate">
+    <h2>👤 შეიყვანე შენი მონაცემები</h2>
+    <p>ტესტის დასაწყებად საჭიროა BTU-ს ელ-ფოსტა — @btu.edu.ge-ით</p>
+    <div class="fields">
+      <input type="text" class="input-field" id="s-name" placeholder="სახელი გვარი" />
+      <div class="field-row">
+        <input type="email" class="input-field" id="s-email" placeholder="name@btu.edu.ge" />
+        <button class="btn-start" onclick="startQuiz()">დაწყება →</button>
+      </div>
+    </div>
+    <div class="err-msg" id="gate-err"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-section">
+    <div class="prog-wrap">
+      <div class="prog-info">
+        <span id="p-text">0 / 15 შევსებული</span>
+        <span id="p-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="p-bar"></div></div>
+    </div>
+    <div id="q-container"></div>
+    <div class="submit-section">
+      <div class="submit-left">
+        <h3>მზადა ხარ?</h3>
+        <p>დაჭერის შემდეგ პასუხები შეინახება და შეძლებ ლექტორს გაუგზავნო</p>
+      </div>
+      <button class="btn-send" onclick="submitQuiz()">შენახვა →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+
+    <div class="result-top">
+      <div class="big-score" id="r-score"></div>
+      <div class="score-label">კითხვა შევსებული</div>
+      <div class="result-verdict" id="r-verdict"></div>
+      <button class="btn-copy-main" id="copy-btn" onclick="copyAnswers()">📋 Copy Answers</button>
+      <div class="copy-note" id="copy-note">კოპირების შემდეგ ჩასვი მეილში და გამომიგზავნე</div>
+      <div id="manual-copy-box" style="display:none; margin-top:16px; text-align:left;">
+        <p style="font-size:13px; color:#4338ca; margin-bottom:8px; font-weight:600;">მონიშნე და დააკოპირე (Ctrl+C / Cmd+C):</p>
+        <textarea readonly style="width:100%; height:180px; font-size:12px; font-family:'DM Mono',monospace; background:#f0f0ff; border:1.5px solid #c7d2fe; border-radius:10px; padding:12px; resize:vertical; color:#1a1a1a; line-height:1.6;"></textarea>
+      </div>
+    </div>
+
+
+
+    <div class="answers-block">
+      <h3>შენი პასუხები</h3>
+      <div id="r-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const LECTURER_EMAIL = "mariam.manjavidze@btu.edu.ge";
+
+const questions = [
+  { diff:"easy", label:"მარტივი",
+    text:"რა არის ხელოვნური ინტელექტი (AI)? მოკლედ ახსენი შენი სიტყვებით.",
+    hint:"1-2 წინადადება" },
+  { diff:"easy", label:"მარტივი",
+    text:"რა არის API (Application Programming Interface)? ახსენი მარტივი ანალოგიით და მოიყვანე 1 მაგალითი, სადაც AI API გამოიყენება.",
+    hint:"განმარტება + 1 AI API-ს მაგალითი" },
+  { diff:"easy", label:"მარტივი",
+    text:"ჩამოთვალე 3 AI ინსტრუმენტი, რომელიც გსმენია ან გამოგიყენებია, და მოკლედ ახსენი თითოეული.",
+    hint:"3 სახელი + მოკლე აღწერა" },
+  { diff:"easy", label:"მარტივი",
+    text:"რა განსხვავებაა AI ასისტენტსა (მაგ. ChatGPT) და ჩვეულებრივ საძიებო სისტემას (Google) შორის?",
+    hint:"1-3 წინადადება" },
+  { diff:"easy", label:"მარტივი",
+    text:"Vibe Coding — ეს ახალი ტერმინი 2025-2026 წლებში გაჩნდა. შენი გაგებით, რას ნიშნავს? რა განსხვავებაა ჩვეულებრივ კოდის წერასა და Vibe Coding-ს შორის?",
+    hint:"1-3 წინადადება + 1 მაგალითი" },
+  { diff:"mid", label:"საშუალო",
+    text:"Prompt Engineering — ეს კომპეტენცია 2026 წელს ძალიან მოთხოვნადია. რას ნიშნავს? მოიყვანე ერთი ცუდი და ერთი კარგი prompt-ის მაგალითი ერთი და იმავე ამოცანისთვის.",
+    hint:"განმარტება + ცუდი prompt + კარგი prompt" },
+  { diff:"mid", label:"საშუალო",
+    text:"ტოკენი (token) AI მოდელების კონტექსტში რას ნიშნავს? რატომ არის მნიშვნელოვანი API-ს გამოყენებისას? დაახლოებით რამდენ ტოკენს შეადგენს 1000 ქართული სიტყვა?",
+    hint:"ტოკენის განმარტება + API-სთვის მნიშვნელობა + სავარაუდო რაოდენობა" },
+  { diff:"mid", label:"საშუალო",
+    text:"AI-ის hallucination რას გულისხმობს? მოიყვანე კონკრეტული სცენარი, სადაც ეს პრობლემა სერიოზულ ზიანს გამოიწვევდა.",
+    hint:"განმარტება + რეალური სცენარი" },
+  { diff:"mid", label:"საშუალო",
+    text:"MVP (Minimum Viable Product) და Design Thinking — როგორ კავშირშია ეს ორი მიდგომა? AI-ის ხელსაწყოები (მაგ. ChatGPT, Cursor, v0.dev) როგორ ეხმარება MVP-ის სწრაფ შექმნას?",
+    hint:"MVP + Design Thinking კავშირი + 2-3 AI ინსტრუმენტის როლი" },
+  { diff:"mid", label:"საშუალო",
+    text:"სტუდენტი AI-ით წერს სრულ ნაშრომს და თავისად წარადგენს. ეს ეთიკურია? ახსენი შენი პოზიცია და სად გადის ზღვარი AI-ის დამხმარედ გამოყენებასა და მოტყუებას შორის?",
+    hint:"პოზიცია + ზღვრის განმარტება" },
+  { diff:"hard", label:"რთული",
+    text:"MCP (Model Context Protocol) — Anthropic-მა 2024 წელს წარადგინა და 2026-ში სტანდარტი გახდა. ახსენი: რა პრობლემას წყვეტს? რა განსხვავებაა ჩვეულებრივ API ინტეგრაციასა და MCP-ს შორის?",
+    hint:"MCP-ს მიზანი + API-სგან განსხვავება + 1 გამოყენების მაგალითი" },
+  { diff:"hard", label:"რთული",
+    text:"AI API-ს გამოყენებისას context window და token limit ორი მნიშვნელოვანი შეზღუდვაა. ახსენი: (1) რა არის context window? (2) რა ხდება limit-ის გადაჭარბებისას?",
+    hint:"განმარტება + შეზღუდვის შედეგი" },
+  { diff:"hard", label:"რთული",
+    text:"Fine-tuning და few-shot prompting — რა განსხვავებაა? მოიყვანე კონკრეტული სცენარი, სადაც Fine-tuning ჯობია, და სცენარი, სადაც Few-shot prompting საკმარისია.",
+    hint:"ორი კონცეფციის განმარტება + 2 კონკრეტული სცენარი" },
+  { diff:"hard", label:"რთული",
+    text:"შენ ხარ სტარტაპის დამფუძნებელი. Design Thinking პროცესით გეგმავ AI-ზე დაფუძნებულ MVP-ს. (1) გამოიყენე Design Thinking-ის 5 ეტაპი შენი იდეის მიმართ. (2) ჩამოთვალე, რომელ ეტაპზე რა AI ინსტრუმენტს გამოიყენებდი.",
+    hint:"5 ეტაპი + AI ინსტრუმენტი თითოეულ ეტაპზე" },
+  { diff:"hard", label:"რთული",
+    text:"2026 წელს AI Agent-ები (მაგ. Cursor, Devin, Claude Code) თავად წერენ, ტესტავენ და კოდს აქვეყნებენ. (1) ეს რა შესაძლებლობებს ქმნის? (2) რა რისკები არსებობს? (3) პროგრამისტის პროფესია შეიცვლება — შენი აზრით, რა უნარები დარჩება ყველაზე მნიშვნელოვანი?",
+    hint:"3 შესაძლებლობა + 3 რისკი + 2-3 მნიშვნელოვანი უნარი" }
+];
+
+let sName = "", sEmail = "";
+const answers = Array(questions.length).fill("");
+
+function renderQuestions() {
+  const c = document.getElementById('q-container');
+  c.innerHTML = '';
+  questions.forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-card';
+    d.id = 'qc-' + i;
+    d.style.animationDelay = (i * 0.025) + 's';
+    d.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-num">კითხვა ' + String(i+1).padStart(2,'0') + ' / 15</div>' +
+        '<div class="diff-tag ' + q.diff + '">' + q.label + '</div>' +
+      '</div>' +
+      '<div class="q-text">' + q.text + '</div>' +
+      '<textarea class="answer-box" id="ans-' + i + '" placeholder="შენი პასუხი..." rows="3" oninput="onType(' + i + ', this.value)"></textarea>' +
+      '<div class="char-hint">💡 ' + q.hint + '</div>';
+    c.appendChild(d);
+  });
+}
+
+function onType(i, val) {
+  answers[i] = val.trim();
+  document.getElementById('qc-' + i).classList.toggle('filled', val.trim().length > 0);
+  updateProg();
+}
+
+function updateProg() {
+  const filled = answers.filter(function(a){ return a.length > 0; }).length;
+  const pct = Math.round((filled / questions.length) * 100);
+  document.getElementById('p-bar').style.width = pct + '%';
+  document.getElementById('p-text').textContent = filled + ' / ' + questions.length + ' შევსებული';
+  document.getElementById('p-pct').textContent = pct + '%';
+}
+
+function startQuiz() {
+  const nameEl  = document.getElementById('s-name');
+  const emailEl = document.getElementById('s-email');
+  const errEl   = document.getElementById('gate-err');
+  const name    = nameEl.value.trim();
+  const email   = emailEl.value.trim().toLowerCase();
+
+  if (!name) {
+    nameEl.classList.add('err');
+    errEl.style.display = 'block';
+    errEl.textContent = 'შეიყვანე სახელი გვარი';
+    return;
+  }
+  if (!email.endsWith('@btu.edu.ge')) {
+    emailEl.classList.add('err');
+    errEl.style.display = 'block';
+    errEl.textContent = 'ელ-ფოსტა უნდა მთავრდებოდეს @btu.edu.ge-ით';
+    return;
+  }
+  nameEl.classList.remove('err');
+  emailEl.classList.remove('err');
+  errEl.style.display = 'none';
+  sName = name;
+  sEmail = email;
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQuestions();
+}
+
+function buildEmailBody() {
+  const now = new Date().toLocaleString('ka-GE', { timeZone: 'Asia/Tbilisi' });
+  const filled = answers.filter(function(a){ return a.length > 0; }).length;
+  var body = 'სტუდენტი: ' + sName + '\n';
+  body += 'ელ-ფოსტა: ' + sEmail + '\n';
+  body += 'თარიღი: ' + now + '\n';
+  body += 'შევსებული: ' + filled + ' / 15\n';
+  body += '\n' + '─'.repeat(40) + '\n\n';
+  questions.forEach(function(q, i) {
+    body += 'კითხვა ' + (i+1) + ' [' + q.label + ']\n';
+    body += q.text + '\n';
+    body += 'პასუხი: ' + (answers[i] || '— პასუხი არ გაცემულა') + '\n\n';
+  });
+  return body;
+}
+
+function submitQuiz() {
+  const filled = answers.filter(function(a){ return a.length > 0; }).length;
+  if (filled === 0) {
+    alert('გთხოვ შეავსო სულ მცირე 1 კითხვა!');
+    return;
+  }
+  document.getElementById('quiz-section').style.display = 'none';
+  const rs = document.getElementById('result-section');
+  rs.style.display = 'block';
+
+  document.getElementById('r-score').textContent = filled + '/15';
+
+  const pct = filled / 15;
+  var verdict, desc;
+  if (pct >= .8)      { verdict = 'შესანიშნავია!';   desc = ''; }
+  else if (pct >= .5) { verdict = 'კარგი მცდელობა!'; desc = ''; }
+  else                { verdict = 'გამოცდილება!';    desc = ''; }
+
+  document.getElementById('r-verdict').textContent = verdict;
+
+  document.getElementById('r-list').innerHTML = questions.map(function(q, i) {
+    return '<div class="rev-item">' +
+      '<div class="rev-num">კითხვა ' + String(i+1).padStart(2,'0') + ' · ' + q.label + '</div>' +
+      '<div class="rev-q">' + q.text + '</div>' +
+      '<div class="rev-a">' + (answers[i] ? answers[i] : '<em>— პასუხი არ გაცემულა</em>') + '</div>' +
+    '</div>';
+  }).join('');
+
+  rs.scrollIntoView({ behavior: 'smooth' });
+}
+
+function openEmail() {
+  const subject = encodeURIComponent('AI ტესტი — ' + sName + ' — ' + sEmail);
+  const body    = encodeURIComponent(buildEmailBody());
+  window.location.href = 'mailto:' + LECTURER_EMAIL + '?subject=' + subject + '&body=' + body;
+}
+
+function copyAnswers() {
+  const text = buildEmailBody();
+  // fallback method that works in iframes too
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.top = '-9999px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+
+  if (ok) {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    document.getElementById('copy-note').textContent = 'ახლა გახსენი მეილი → ჩასვი (Ctrl+V / Cmd+V) → გამომიგზავნე';
+    setTimeout(function() {
+      btn.textContent = '📋 Copy Answers';
+      btn.classList.remove('copied');
+    }, 4000);
+  } else {
+    // last resort: show text in a box for manual copy
+    const box = document.getElementById('manual-copy-box');
+    box.style.display = 'block';
+    box.querySelector('textarea').value = text;
+    box.querySelector('textarea').select();
+    document.getElementById('copy-note').textContent = 'მონიშნე ტექსტი და დააკოპირე (Ctrl+C / Cmd+C)';
+  }
+}
+</script>
+</body>
+</html>
